@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower of Hanoi Solver</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .controls label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .controls input[type="number"] {
+            width: 80px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .controls button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .controls button:active {
+            transform: translateY(0);
+        }
+
+        .controls button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .visualization {
+            margin: 40px 0;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            min-height: 300px;
+        }
+
+        .towers {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 250px;
+            margin-bottom: 20px;
+        }
+
+        .tower {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            width: 200px;
+            position: relative;
+        }
+
+        .tower::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 4px;
+            height: 200px;
+            background: #555;
+        }
+
+        .tower::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 160px;
+            height: 4px;
+            background: #555;
+        }
+
+        .tower-label {
+            margin-top: 15px;
+            font-weight: 700;
+            font-size: 1.2em;
+            color: #667eea;
+        }
+
+        .disk {
+            height: 20px;
+            margin: 2px 0;
+            border-radius: 10px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.5s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .moves-container {
+            margin-top: 30px;
+        }
+
+        .moves-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .moves-header h2 {
+            color: #667eea;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .moves-list {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .move-item {
+            padding: 12px;
+            margin: 5px 0;
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .move-number {
+            font-weight: 700;
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #c33;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .playback-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .playback-controls button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .playback-controls button:hover {
+            background: #5568d3;
+        }
+
+        .playback-controls button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗼 Tower of Hanoi Solver</h1>
+        <p class="subtitle">Watch the classic puzzle solve itself step by step</p>
+
+        <div class="controls">
+            <label for="disks">Number of Disks:</label>
+            <input type="number" id="disks" min="1" max="10" value="3">
+            <button id="solveBtn" onclick="solvePuzzle()">Solve Puzzle</button>
+        </div>
+
+        <div class="visualization">
+            <div class="towers" id="towers">
+                <div class="tower-wrapper">
+                    <div class="tower" id="towerA" data-rod="A"></div>
+                    <div class="tower-label">Rod A</div>
+                </div>
+                <div class="tower-wrapper">
+                    <div class="tower" id="towerB" data-rod="B"></div>
+                    <div class="tower-label">Rod B</div>
+                </div>
+                <div class="tower-wrapper">
+                    <div class="tower" id="towerC" data-rod="C"></div>
+                    <div class="tower-label">Rod C</div>
+                </div>
+            </div>
+
+            <div class="playback-controls" id="playbackControls" style="display: none;">
+                <button onclick="animateMoves()">▶ Play Animation</button>
+                <button onclick="resetVisualization()">🔄 Reset</button>
+            </div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        let currentMoves = [];
+        let animationRunning = false;
+        const diskColors = [
+            '#e74c3c', '#e67e22', '#f39c12', '#f1c40f',
+            '#2ecc71', '#3498db', '#9b59b6', '#e91e63',
+            '#00bcd4', '#ff5722'
+        ];
+
+        function initializeTowers(numDisks) {
+            const towerA = document.getElementById('towerA');
+            const towerB = document.getElementById('towerB');
+            const towerC = document.getElementById('towerC');
+
+            towerA.innerHTML = '';
+            towerB.innerHTML = '';
+            towerC.innerHTML = '';
+
+            for (let i = numDisks; i >= 1; i--) {
+                const disk = createDisk(i, numDisks);
+                towerA.appendChild(disk);
+            }
+        }
+
+        function createDisk(size, totalDisks) {
+            const disk = document.createElement('div');
+            disk.className = 'disk';
+            disk.dataset.size = size;
+            const width = 40 + (size * 15);
+            disk.style.width = width + 'px';
+            disk.style.background = diskColors[size - 1];
+            return disk;
+        }
+
+        async function solvePuzzle() {
+            const disksInput = document.getElementById('disks');
+            const numDisks = parseInt(disksInput.value);
+            const resultDiv = document.getElementById('result');
+            const solveBtn = document.getElementById('solveBtn');
+
+            if (numDisks < 1 || numDisks > 10) {
+                resultDiv.innerHTML = '<div class="error">Please enter a number between 1 and 10</div>';
+                return;
+            }
+
+            solveBtn.disabled = true;
+            resultDiv.innerHTML = '<div class="loading">Solving puzzle...</div>';
+
+            initializeTowers(numDisks);
+
+            try {
+                const response = await fetch('/solve', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ disks: numDisks })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    resultDiv.innerHTML = `<div class="error">${data.error}</div>`;
+                    return;
+                }
+
+                currentMoves = data.moves;
+                displayMoves(data);
+                document.getElementById('playbackControls').style.display = 'flex';
+
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            } finally {
+                solveBtn.disabled = false;
+            }
+        }
+
+        function displayMoves(data) {
+            const resultDiv = document.getElementById('result');
+
+            let html = '<div class="moves-container">';
+            html += '<div class="moves-header">';
+            html += '<h2>Solution Steps</h2>';
+            html += '<div class="stats">';
+            html += `<span><strong>Total Moves:</strong> ${data.total_moves}</span>`;
+            html += `<span><strong>Minimum Required:</strong> ${data.minimum_moves}</span>`;
+            html += '</div></div>';
+
+            html += '<div class="moves-list">';
+            data.moves.forEach((move, index) => {
+                html += `<div class="move-item">`;
+                html += `<span class="move-number">Step ${index + 1}:</span>`;
+                html += `${move.description}`;
+                html += `</div>`;
+            });
+            html += '</div></div>';
+
+            resultDiv.innerHTML = html;
+        }
+
+        async function animateMoves() {
+            if (animationRunning) return;
+            animationRunning = true;
+
+            const numDisks = parseInt(document.getElementById('disks').value);
+            initializeTowers(numDisks);
+
+            for (let i = 0; i < currentMoves.length; i++) {
+                const move = currentMoves[i];
+                await animateSingleMove(move.from, move.to);
+                await sleep(500);
+            }
+
+            animationRunning = false;
+        }
+
+        function animateSingleMove(from, to) {
+            return new Promise(resolve => {
+                const fromTower = document.getElementById(`tower${from}`);
+                const toTower = document.getElementById(`tower${to}`);
+
+                const disk = fromTower.lastElementChild;
+                if (disk) {
+                    fromTower.removeChild(disk);
+                    toTower.appendChild(disk);
+                }
+
+                setTimeout(resolve, 100);
+            });
+        }
+
+        function resetVisualization() {
+            const numDisks = parseInt(document.getElementById('disks').value);
+            initializeTowers(numDisks);
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        window.onload = function() {
+            initializeTowers(3);
+        };
+    </script>
+</body>
+</html>
